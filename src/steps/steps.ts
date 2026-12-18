@@ -136,11 +136,15 @@ export async function runStep(step: Step, ctx: StepContext): Promise<string | vo
     }
 
     case "broadcast": {
-      const output = await device.run(broadcastCommand(step, (v) => render(v, vars), shQuote));
+      const command = broadcastCommand(step, (v) => render(v, vars), shQuote);
+      const output = await device.run(command);
       const result = output.match(/Broadcast completed:\s*result=(-?\d+)\b/)?.[1];
       // Activity.RESULT_OK is -1: the app's receiver accepted the configuration.
-      if (result !== "-1") throw new Error(`Configuration was not accepted (${result === undefined ? "no acknowledgement" : `result ${result}`}). Check the broadcast receiver and supplied values; the receiver must return Activity.RESULT_OK (-1).`);
-      return "accepted";
+      if (result === "-1") return "accepted";
+      // An unmatched broadcast also completes with result=0, so tell that apart from a receiver that refused.
+      const query = await device.shell(command.replace(/^am broadcast/, "cmd package query-receivers --components"));
+      if (query.output.includes("No receivers found")) throw new Error(`No receiver on the device matches ${step.component ?? step.action}, so the app never got the configuration. Check the component name, or add a configuration receiver to the app (see docs/android-app.md).`);
+      throw new Error(`Configuration was not accepted (${result === undefined ? "no acknowledgement" : `result ${result}`}). Check the broadcast receiver and supplied values; the receiver must return Activity.RESULT_OK (-1).`);
     }
 
     case "disablePackages": {
