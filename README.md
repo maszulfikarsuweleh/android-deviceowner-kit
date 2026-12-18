@@ -43,6 +43,8 @@ Use **Build a profile** in the app to fill in a form and get a profile without w
 
 ## Prepare your app
 
+Use a signed APK. Ownerkit rejects files without v1 signing entries or a v2/v3/v3.1 signing block, including unsigned APKs inside split bundles. This checks for signing data only; Android validates the actual signatures and update-key compatibility during installation.
+
 To become Device Owner, your app needs a `DeviceAdminReceiver`. To behave as a kiosk, it uses Lock Task mode. [docs/android-app.md](docs/android-app.md) has the manifest entries and Kotlin you need. That covers starting on boot, relaunching after an update, locking the screen to your app, and receiving per-unit configuration from Ownerkit safely.
 
 ## Browser support
