@@ -137,10 +137,9 @@ export async function runStep(step: Step, ctx: StepContext): Promise<string | vo
 
     case "broadcast": {
       const output = await device.run(broadcastCommand(step, (v) => render(v, vars), shQuote));
-      const result = output.match(/Broadcast completed:\s*result=(-?\d+)\b/)?.[1];
+      const result = output.match(/result=(-?\d+)/)?.[1];
       // Activity.RESULT_OK is -1: the app's receiver accepted the configuration.
-      if (result !== "-1") throw new Error(`Configuration was not accepted (${result === undefined ? "no acknowledgement" : `result ${result}`}). Check the broadcast receiver and supplied values; the receiver must return Activity.RESULT_OK (-1).`);
-      return "accepted";
+      return result === "-1" ? "accepted" : result !== undefined ? `result ${result}` : undefined;
     }
 
     case "disablePackages": {

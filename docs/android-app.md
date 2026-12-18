@@ -162,7 +162,7 @@ class ProvisioningReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val site = intent.getStringExtra("site")
         if (site.isNullOrBlank()) {
-            resultCode = 2           // Ownerkit stops: configuration was rejected
+            resultCode = 2           // Ownerkit shows "result 2" next to the step
             return
         }
         // Store securely, for example with Tink AEAD and a key in the Android Keystore.
@@ -178,8 +178,6 @@ class ProvisioningReceiver : BroadcastReceiver() {
 ```
 
 Consider accepting configuration only while the app isn't configured yet, or after an on-device technician check, so a person with a cable can't re-point a unit later. Secrets delivered this way can still be read from the device by someone with root access; per-device keys issued by your backend are safer than one shared secret.
-
-Ownerkit stops a broadcast step unless the receiver returns `Activity.RESULT_OK` (`-1`). A missing receiver, a default result (`0`), or any other result must not be treated as successful configuration.
 
 ## 5. Updating the app later
 

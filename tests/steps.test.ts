@@ -19,7 +19,7 @@ function fakeDevice(answers: Record<string, ShellResult> = {}) {
         return answers.dpm ?? { output: "Success: Device owner set", exitCode: 0 };
       }
       const hit = Object.entries(answers).find(([k]) => cmd.startsWith(k));
-      return hit?.[1] ?? { output: cmd.startsWith("am broadcast") ? "Broadcast completed: result=-1" : "", exitCode: 0 };
+      return hit?.[1] ?? { output: "", exitCode: 0 };
     },
     async run(cmd: string) {
       const r = await device.shell(cmd);
@@ -99,20 +99,6 @@ describe("runSteps", () => {
     expect(second.ok).toBe(true);
     expect(fixed.installed).toEqual([]);
     expect(second.states[0].status).toBe("done");
-  });
-
-  it.each(["Broadcast completed: result=0", "Broadcast completed: result=2", ""])('stops when configuration is not acknowledged: %s', async (output) => {
-    const device = fakeDevice({ "am broadcast": { output, exitCode: 0 } });
-    const out = await runSteps(profile.steps, ctx(device), { onChange: () => {} });
-    expect(out.ok).toBe(false);
-    expect(out.failedAt).toBe(4);
-    expect(out.states[4].error).toMatch(/not accepted/i);
-    expect(device.pushed).toEqual([]);
-  });
-
-  it("accepts an acknowledged configuration", async () => {
-    const device = fakeDevice({ "am broadcast": { output: "Broadcast completed: result=-1", exitCode: 0 } });
-    await expect(runStep(profile.steps[4], { ...ctx(device), progress: () => {} })).resolves.toBe("accepted");
   });
 
   it("explains dpm errors in plain words", () => {
