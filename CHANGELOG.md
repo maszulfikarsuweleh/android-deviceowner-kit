@@ -3,7 +3,6 @@
 ## Unreleased
 
 - Removed run history and its CSV/JSON export. It stored device serials, models and per-unit field values, which is personal data. History already stored in the browser is deleted on first load.
-- A broadcast step whose target has no matching receiver on the device now says so, instead of the generic "not accepted" error.
 - "Build a profile" form that creates a profile without writing JSON.
 
 ## 0.1.0
