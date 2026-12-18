@@ -72,7 +72,7 @@ Every step accepts an optional `label`, which replaces the default description s
 | `grantPermissions` | `app`, `permissions` | `pm grant` for each runtime permission. |
 | `setting` | `namespace` (`global`, `secure`, `system`), `key`, `value` | `settings put`. |
 | `pushFile` | `path`, `content` | Writes text to a file on the device, for example `/sdcard/Download/config.json`. |
-| `broadcast` | `component` and/or `action`, `extras` | `am broadcast` with string, integer, float or boolean extras. Use it to send per-unit configuration to your app; see [android-app.md](android-app.md). |
+| `broadcast` | `component` and/or `action`, `extras` | `am broadcast` with string, integer, float or boolean extras. The receiver must return `Activity.RESULT_OK` (`-1`), or provisioning stops. See [android-app.md](android-app.md). |
 | `disablePackages` | `packages` | `pm disable-user` for each package that's installed; missing ones are skipped. |
 | `shell` | `command`, `label` (required), `allowFailure` | Runs a shell command. Fails on a non-zero exit code unless `allowFailure` is true. |
 | `launch` | `app` | Opens the app's launcher activity. |
