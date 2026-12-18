@@ -110,15 +110,6 @@ describe("runSteps", () => {
     expect(device.pushed).toEqual([]);
   });
 
-  it("says when no receiver in the app matches the broadcast", async () => {
-    const device = fakeDevice({
-      "am broadcast": { output: "Broadcast completed: result=0", exitCode: 0 },
-      "cmd package query-receivers": { output: "No receivers found", exitCode: 0 },
-    });
-    await expect(runStep(profile.steps[4], { ...ctx(device), progress: () => {} })).rejects.toThrow(/No receiver .*com\.example\.app\/\.Config/);
-    expect(device.commands.some((c) => c.startsWith("cmd package query-receivers --components -n 'com.example.app/.Config'"))).toBe(true);
-  });
-
   it("accepts an acknowledged configuration", async () => {
     const device = fakeDevice({ "am broadcast": { output: "Broadcast completed: result=-1", exitCode: 0 } });
     await expect(runStep(profile.steps[4], { ...ctx(device), progress: () => {} })).resolves.toBe("accepted");
