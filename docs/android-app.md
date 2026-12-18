@@ -179,7 +179,7 @@ class ProvisioningReceiver : BroadcastReceiver() {
 
 Consider accepting configuration only while the app isn't configured yet, or after an on-device technician check, so a person with a cable can't re-point a unit later. Secrets delivered this way can still be read from the device by someone with root access; per-device keys issued by your backend are safer than one shared secret.
 
-Ownerkit stops a broadcast step unless the receiver returns `Activity.RESULT_OK` (`-1`). A missing receiver, a default result (`0`), or any other result must not be treated as successful configuration.
+Ownerkit stops a broadcast step unless the receiver returns `Activity.RESULT_OK` (`-1`). A missing receiver, a default result (`0`), or any other result must not be treated as successful configuration. If no receiver on the device matches the step's `component` or `action`, Ownerkit says so instead of reporting the result code, so check the component name or add the receiver.
 
 ## 5. Updating the app later
 
